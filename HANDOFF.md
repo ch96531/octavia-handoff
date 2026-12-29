@@ -8,10 +8,10 @@
 
 ## Status
 
-- 已落地：skill 正文 v2.0.0 七个文件（09485ee）；LICENSE（MIT，版权人 ch96531）+ README.md（a08aaa1）。最新已推送提交：a08aaa1，在 origin/main（ch96531/octavia-handoff，public）。
+- 已落地：skill 正文 v2.0.0 七个文件（09485ee）；LICENSE（MIT，版权人 ch96531）+ README.md（a08aaa1）。两次提交均已推送到 origin/main（ch96531/octavia-handoff，public）；最新推送提交与 HEAD 以 `git log -1` 为准。
 - 本文件：写于 a08aaa1 之后，随写随以 `docs(handoff): …` 单独提交并推送；HEAD 以 `git log -1` 为准。
 - 明确未做：无 CI 工作流；无 git tag / release；无安装脚本（README 只给手工放置位置）；SKILL.md 与 references/ 未改动（v2.0.0 原样）。
-- 未提交：仅本文件自身；其余工作树干净。
+- 未提交：无 —— 工作树干净，`git status --short` 为空。
 
 ## Next action
 
@@ -25,7 +25,7 @@
 
 ## Validation
 
-- git rev-parse HEAD origin/main → a08aaa1 打印两次；git ls-remote --heads origin → a08aaa1 在 refs/heads/main。
+- 每次推送后 git rev-parse HEAD origin/main 均打印同一 sha 两次；git ls-remote --heads origin 的 refs/heads/main 与 HEAD 一致。
 - gh repo view --json nameWithOwner,visibility → ch96531/octavia-handoff PUBLIC。
 - 发布前扫描（7 个 skill 文件）：密钥模式（gho_ / github_pat_ / sk- / AKIA / Bearer / password|token 赋值）与个人信息模式（用户目录路径、邮箱、机器名、账号名）均零命中。
 - git ls-files --eol：7 个 skill 文件索引 LF、工作树 CRLF，无 BOM；LICENSE、README.md 同为 CRLF、无 BOM。
