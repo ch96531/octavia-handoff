@@ -1,0 +1,5 @@
+interface:
+  display_name: "Octavia Handoff"
+  short_description: "Keep HANDOFF.md current across sessions"
+policy:
+  allow_implicit_invocation: true

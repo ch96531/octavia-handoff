@@ -1,0 +1,23 @@
+# Claim audit — a handoff you did not write
+
+Every sentence in a handoff is a claim, and every claim type has one probe that settles it against ground truth. Run the probe; do not run your trust.
+
+## One probe per claim
+
+- **"Implemented in X"** — the committed tree decides, not the working tree: `git show HEAD:<path> | grep -c <symbol>`. A symbol that lives only in a dirty working copy is uncommitted work, and a document calling it settled runs ahead of reality.
+- **"Committed and pushed to `origin/<branch>`"** — probe every sha the entry names, not just the tip: `git merge-base --is-ancestor <sha> origin/<branch>` (exit 0 = the remote carries it). The commonest drift is an entry still marked 「未提交 / 未推送」 for work that already landed; repair the status clause where it stands — the entry also keeps the root cause and the reproduction recipe, both still useful once the status is right — instead of deleting it. Never hand this probe to a bash loop: one swallowed space turns `merge-base --is-ancestor` into an unknown subcommand, git exits non-zero, and a script reading non-zero as "not on the remote" flips every verdict with nothing surfaced. Drive it through `subprocess.run([...])` with list args, printing one line per sha.
+- **"N live models / N files"** — enumerate what is actually on disk: `ls <dir> | grep -v '.bak' | wc -l`. A figure like "10 active models" drifts as retrains pile up, and an mtime-based resolver may be serving files the document never mentions.
+- **"N/N tests pass"** — execute the suite; a quoted baseline is not evidence. The count moves the moment tests are added uncommitted, and an environment the entry calls "rebuilt" may not even run on this host.
+- **"Deployed / containers healthy"** — `docker ps` plus `docker logs <svc> --tail N` shows what actually runs and which file it loads. On bare metal or Windows, distrust the word "deployed": read the real `targetDir` from the service manifest (`service.json` / `.servicepilot.json`, `package.targetDir`) and confirm every file the entry says was placed — not just the main artifact. A real miss: the entry claimed both `sources.list` and `sources.dropped.list` were deployed and "re-checked after deploy", yet the target directory held only `sources.list`; the exclusion list — the entire anti-reflux mechanism — was absent, and the fix had sat inert in production for two days. Also confirm every claimed backup path exists (`ls <backup>`): a missing backup proves the described deploy step never ran, which is more than stale.
+- **"Deployed" — which build?** — read the build revision baked into the running artifact and set it against HEAD; the file's mtime proves nothing. A Go binary answers through `go version -m <path>`, whose `build vcs.revision=<sha>` line gives the sha; `git log --oneline <deployed-sha>..HEAD` then lists precisely the undeployed commits and `git diff --stat <deployed-sha>..HEAD` sizes the exposure. A deployed revision trailing HEAD means every fix in that range which the entry calls "已提交并推送" is invisible in production — spell the gap out, since a row reading "已提交并推送" without the deployed revision sounds like "shipped".
+- **"Fixed / handled N"** — a claimed data-file change (config, list, lockfile) is settled by comparing the deployed copy with the repo copy via `md5sum` or `cmp`. The two copies drifting apart — repo old, prod newer, or the reverse — is common and invisible in prose.
+
+## Before any of that: is every change even in the file?
+
+The worst defect is a stream in the working tree with no row at all. `git status --porcelain` shows N modified directories; if `grep -n '<a symbol unique to that change>' HANDOFF.md` finds nothing, that batch is invisible to whoever comes next, however good the code — and a header sentence that tallies the batches (「三批并行改动」) is exactly where such an undercount hides. Recount the streams from files and symbols (`git diff --name-only` grouped by package), compare with the header number, and when they disagree fix both: add the missing row AND change the count everywhere it is written (the `## 1.` header line and the `> §1 表首行…` blockquote often repeat it word for word). Report this as an audit finding; do not slip it in as a quiet edit.
+
+## Concurrent session
+
+Re-run `git status --short` and watch file mtimes mid-session. A handoff whose content or mtime moved while you worked means another session is live in the repo: treat the tree as read-only and touch nothing it is editing.
+
+Conclusion claims usually hold and are backed by evidence files; current-state claims drift. A frozen review's verdict deserves more trust than its live counts.
