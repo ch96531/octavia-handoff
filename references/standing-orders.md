@@ -4,8 +4,8 @@ A repo's own `AGENTS.md` overrides these; where it is silent, this table is the 
 
 | Area | Default | Note |
 |---|---|---|
-| Code comments | Terse — only the non-obvious *why* | 注释要精简. No restating the code, no multi-line essays or banners; trim whatever you touch. |
-| Panel / UI copy | One short line per helper text, tooltip, card note or hint | 面板说明也要精简. A longer explanation belongs in docs, never on the panel. |
+| Code comments | Terse — only the non-obvious *why*, constraint or trap | 注释要精简. No restating the code, no multi-line essays or banners; trim whatever you touch. |
+| Panel / UI copy | One short line per page subtitle, PageNote, card note or hint | 面板说明也要精简. User-facing only — drop internal detail (table/column names, migration mechanics, field enums); lookup detail goes in a collapsible section or a README reference. A longer explanation belongs in docs, never on the panel. |
 | Settled reviews | `docs/`, with existing ones in `docs/reviews/` | Reviews, audits and decision notes. Never the repo root, never a scratch folder. |
 | Unsettled reviews | `.preview/` | Drafts and proposals still under discussion. Once the conclusion is accepted, move the file to `docs/`; if the repo has no rule for `.preview/` yet, add it to `.gitignore`. |
 | Scratch | `.tmp/<task>/`, one subdirectory per task | Git-ignored and may hold production credentials — never commit it, and never invent one-off directories like `.tmp_analysis/`. |
